@@ -1,4 +1,4 @@
-name: Build Shri Ram Public School ERP v9 APK
+name: Build Shri Ram Public School v10 APK
 
 on:
   push:
@@ -18,13 +18,17 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Unzip v9 ERP project and copy google-services.json
+      - name: Unzip v10 project and copy google-services.json
         run: |
-          ZIP_FILE=$(find . -maxdepth 1 -iname 'SchoolManagerAndroid_v9*.zip' | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 1 -iname 'SchoolManagerAndroid_v10*.zip' | head -n 1)
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: SchoolManagerAndroid_v9.zip not found in repo root!"
+            ZIP_FILE=$(find . -maxdepth 1 -iname 'SchoolManagerAndroid*.zip' | sort -V | tail -n 1)
+          fi
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: SchoolManagerAndroid_v10.zip not found in repo root!"
             exit 1
           fi
+          echo "Using ZIP: $ZIP_FILE"
           unzip -o "$ZIP_FILE" -d project_src
           SRC_DIR=$(find project_src -maxdepth 2 -name 'build.gradle*' -printf '%h\n' | head -n 1)
           GS_FILE=$(find . -maxdepth 1 -iname 'google-services*' | head -n 1)
@@ -45,5 +49,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ShriRamPublicSchool-ERP-v9-APK
+          name: ShriRamPublicSchool-v10-APK
           path: ${{ env.SRC_DIR }}/app/build/outputs/apk/debug/app-debug.apk
